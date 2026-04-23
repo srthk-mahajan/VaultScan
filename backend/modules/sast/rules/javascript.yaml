@@ -1,0 +1,63 @@
+rules:
+  - id: JS-EVAL
+    title: Dangerous eval usage
+    description: eval can execute arbitrary code.
+    severity: HIGH
+    cwe: CWE-95
+    pattern: "\\beval\\s*\\("
+    remediation: Avoid eval; use safe parser alternatives.
+    languages: [javascript, typescript]
+
+  - id: JS-INNERHTML
+    title: innerHTML assignment
+    description: Unsanitized innerHTML may lead to XSS.
+    severity: HIGH
+    cwe: CWE-79
+    pattern: "\\.innerHTML\\s*="
+    remediation: Use textContent or sanitization library.
+    languages: [javascript, typescript]
+
+  - id: JS-DOCUMENT-WRITE
+    title: document.write usage
+    description: document.write with user data can cause XSS.
+    severity: MEDIUM
+    cwe: CWE-79
+    pattern: "document\\.write\\s*\\("
+    remediation: Avoid document.write and sanitize output.
+    languages: [javascript, typescript]
+
+  - id: JSX-DANGEROUSLY
+    title: dangerouslySetInnerHTML usage
+    description: Direct HTML rendering can introduce XSS.
+    severity: HIGH
+    cwe: CWE-79
+    pattern: "dangerouslySetInnerHTML"
+    remediation: Sanitize HTML content before rendering.
+    languages: [javascript, typescript]
+
+  - id: JS-PROTOTYPE-POLLUTION
+    title: Prototype pollution pattern
+    description: Writing to __proto__ can cause object pollution.
+    severity: HIGH
+    cwe: CWE-1321
+    pattern: "(__proto__|constructor\\.prototype)"
+    remediation: Block dangerous keys and deep-merge safely.
+    languages: [javascript, typescript]
+
+  - id: JS-HARDCODED-APIKEY
+    title: Hardcoded API key pattern
+    description: API key appears hardcoded in source.
+    severity: HIGH
+    cwe: CWE-798
+    pattern: "(api[_-]?key|token)\\s*[:=]\\s*['\"][A-Za-z0-9_\\-]{16,}['\"]"
+    remediation: Move keys to environment/secret manager.
+    languages: [javascript, typescript]
+
+  - id: JS-REDOS
+    title: Potential ReDoS regex pattern
+    description: Nested quantifiers may cause catastrophic backtracking.
+    severity: MEDIUM
+    cwe: CWE-1333
+    pattern: "\\(.+\\+\\).+\\+"
+    remediation: Simplify regex and benchmark against malicious input.
+    languages: [javascript, typescript]

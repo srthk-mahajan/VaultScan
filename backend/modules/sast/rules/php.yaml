@@ -1,0 +1,45 @@
+rules:
+  - id: PHP-SQLI-GETPOST
+    title: SQL query built from superglobals
+    description: Direct use of $_GET/$_POST in SQL query.
+    severity: HIGH
+    cwe: CWE-89
+    pattern: "(SELECT|INSERT|UPDATE|DELETE).*(\\$_GET|\\$_POST)"
+    remediation: Use prepared statements and parameterized queries.
+    languages: [php]
+
+  - id: PHP-EVAL
+    title: eval usage in PHP
+    description: eval can execute arbitrary input.
+    severity: HIGH
+    cwe: CWE-95
+    pattern: "\\beval\\s*\\("
+    remediation: Remove eval or constrain inputs heavily.
+    languages: [php]
+
+  - id: PHP-CMD-EXEC
+    title: Command execution function usage
+    description: system/exec calls can lead to command injection.
+    severity: HIGH
+    cwe: CWE-78
+    pattern: "\\b(system|exec|shell_exec|passthru)\\s*\\("
+    remediation: Validate inputs and avoid shelling out.
+    languages: [php]
+
+  - id: PHP-EXTRACT-INPUT
+    title: extract() on user input
+    description: extract() with untrusted data is unsafe.
+    severity: MEDIUM
+    cwe: CWE-20
+    pattern: "extract\\s*\\(\\s*\\$_(GET|POST|REQUEST)"
+    remediation: Avoid extract() and map explicit variables.
+    languages: [php]
+
+  - id: PHP-FILE-INCLUDE-INPUT
+    title: File include with user input
+    description: Include/require with input can lead to LFI/RFI.
+    severity: HIGH
+    cwe: CWE-98
+    pattern: "(include|require)(_once)?\\s*\\(.*\\$_(GET|POST|REQUEST)"
+    remediation: Use allow-list for file include targets.
+    languages: [php]

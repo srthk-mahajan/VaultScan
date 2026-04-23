@@ -1,0 +1,81 @@
+rules:
+  - id: PY-SQLI-CONCAT
+    title: SQL Injection via string concatenation
+    description: User input appears concatenated into SQL query string.
+    severity: HIGH
+    cwe: CWE-89
+    pattern: "(SELECT|INSERT|UPDATE|DELETE).*(\+|%|format\()"
+    remediation: Use parameterized queries.
+    languages: [python]
+
+  - id: PY-EVAL-EXEC
+    title: Dangerous eval/exec usage
+    description: Dynamic code execution can lead to RCE.
+    severity: HIGH
+    cwe: CWE-95
+    pattern: "\\b(eval|exec)\\s*\\("
+    remediation: Remove dynamic execution or strict-validate allowed input.
+    languages: [python]
+
+  - id: PY-HARDCODED-SECRET
+    title: Hardcoded secret detected
+    description: Potential hardcoded credentials discovered.
+    severity: HIGH
+    cwe: CWE-798
+    pattern: "(password|secret|token|api_key)\\s*=\\s*['\"][^'\"]{8,}['\"]"
+    remediation: Use environment variables and secret manager.
+    languages: [python]
+
+  - id: PY-INSECURE-DESERIALIZATION
+    title: Insecure deserialization usage
+    description: pickle.loads on untrusted input can execute code.
+    severity: HIGH
+    cwe: CWE-502
+    pattern: "pickle\\.loads\\s*\\("
+    remediation: Use safe serializers and validate data.
+    languages: [python]
+
+  - id: PY-CMD-INJECTION
+    title: Potential command injection
+    description: Shell command execution found.
+    severity: HIGH
+    cwe: CWE-78
+    pattern: "(os\\.system|subprocess\\.(run|call|Popen))\\s*\\("
+    remediation: Avoid shell=True and sanitize command arguments.
+    languages: [python]
+
+  - id: PY-PATH-TRAVERSAL
+    title: Potential path traversal pattern
+    description: File path may be derived from user input.
+    severity: MEDIUM
+    cwe: CWE-22
+    pattern: "(open|Path)\\s*\\(.*(request|input|args|form)"
+    remediation: Restrict file access to safe base directory.
+    languages: [python]
+
+  - id: PY-WEAK-CRYPTO
+    title: Weak cryptographic hash function
+    description: MD5/SHA1 used where stronger hashing is expected.
+    severity: MEDIUM
+    cwe: CWE-327
+    pattern: "hashlib\\.(md5|sha1)\\s*\\("
+    remediation: Use SHA-256+ or argon2/bcrypt for passwords.
+    languages: [python]
+
+  - id: PY-DEBUG-TRUE
+    title: Debug mode enabled
+    description: Debug mode should not be enabled in production.
+    severity: LOW
+    cwe: CWE-489
+    pattern: "debug\\s*=\\s*True"
+    remediation: Disable debug mode in production deployments.
+    languages: [python]
+
+  - id: PY-MISSING-AUTH
+    title: Route without auth decorator
+    description: Public route might be missing authorization decorator.
+    severity: MEDIUM
+    cwe: CWE-306
+    pattern: "@app\\.(route|get|post|put|delete)"
+    remediation: Add authentication/authorization checks on sensitive endpoints.
+    languages: [python]

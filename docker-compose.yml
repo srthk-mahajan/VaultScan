@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - scan_target:/scan_target
+      - scan_reports:/app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+      - REPORTS_DIR=/app/reports
+      - SCAN_TARGET_DIR=/scan_target
+      - MAX_SCAN_CONCURRENT=${MAX_SCAN_CONCURRENT:-3}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000}
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+      - VITE_WS_URL=${VITE_WS_URL:-ws://localhost:8000}
+
+  vulnerable-app:
+    build:
+      context: ./tests/fixtures/vulnerable_app
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+    profiles:
+      - testing
+
+volumes:
+  scan_target:
+  scan_reports:
