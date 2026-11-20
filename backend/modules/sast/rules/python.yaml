@@ -4,7 +4,7 @@ rules:
     description: User input appears concatenated into SQL query string.
     severity: HIGH
     cwe: CWE-89
-    pattern: "(SELECT|INSERT|UPDATE|DELETE).*(\+|%|format\()"
+    pattern: "(SELECT|INSERT|UPDATE|DELETE).*(\\+|%|format\\(|\\{[^}]+\\})"
     remediation: Use parameterized queries.
     languages: [python]
 

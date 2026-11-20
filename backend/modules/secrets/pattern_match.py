@@ -16,7 +16,7 @@ SECRET_PATTERNS: dict[str, str] = {
     "Google API Key": r"AIza[0-9A-Za-z\-_]{35}",
     "Stripe Secret": r"sk_(live|test)_[0-9a-zA-Z]{24}",
     "Slack Token": r"xox[baprs]-[0-9a-zA-Z]{10,48}",
-    "Generic Password": r"(password|passwd|pwd|secret|token)\s*=\s*[\"'][^\"']{8,}[\"']",
+    "Generic Password": r"(?i)(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key)\s*=\s*['\"]?[^\s'\"]{8,}['\"]?",
 }
 
 

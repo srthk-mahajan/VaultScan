@@ -14,12 +14,17 @@ router = APIRouter()
 class WebSocketManager:
     def __init__(self) -> None:
         self._connections: dict[str, set[WebSocket]] = defaultdict(set)
+        self._event_history: dict[str, list[dict[str, object]]] = defaultdict(list)
         self._lock = asyncio.Lock()
 
     async def connect(self, scan_id: str, websocket: WebSocket) -> None:
         await websocket.accept()
         async with self._lock:
             self._connections[scan_id].add(websocket)
+            history = list(self._event_history.get(scan_id, []))
+
+        for event in history:
+            await websocket.send_json(event)
 
     async def disconnect(self, scan_id: str, websocket: WebSocket) -> None:
         async with self._lock:
@@ -29,12 +34,16 @@ class WebSocketManager:
                     del self._connections[scan_id]
 
     async def emit(self, scan_id: str, event: WebSocketEvent) -> None:
+        payload = event.model_dump(mode="json")
         async with self._lock:
             sockets = list(self._connections.get(scan_id, set()))
+            self._event_history[scan_id].append(payload)
+            if len(self._event_history[scan_id]) > 1000:
+                self._event_history[scan_id] = self._event_history[scan_id][-1000:]
         stale: list[WebSocket] = []
         for ws in sockets:
             try:
-                await ws.send_json(event.model_dump(mode="json"))
+                await ws.send_json(payload)
             except RuntimeError:
                 stale.append(ws)
         for ws in stale:

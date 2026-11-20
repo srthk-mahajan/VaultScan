@@ -63,7 +63,21 @@ async def scan_dotenv(
                 await on_finding(finding)
                 count += 1
 
-    if gitignore_file.exists():
+    if not gitignore_file.exists():
+        finding = build_finding(
+            scan_id=scan_id,
+            title=".gitignore missing .env entry",
+            description=".gitignore file is missing, so .env is not protected from version control.",
+            severity="LOW",
+            module="MISCONFIG",
+            cwe_id="CWE-200",
+            file_path=str(root_path / ".gitignore"),
+            evidence=".gitignore file not found",
+            remediation="Create .gitignore and include .env.",
+        )
+        await on_finding(finding)
+        count += 1
+    else:
         gitignore = gitignore_file.read_text(encoding="utf-8")
         if ".env" not in gitignore:
             finding = build_finding(

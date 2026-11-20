@@ -17,6 +17,12 @@ def _level_from_severity(severity: str) -> str:
     return mapping.get(severity.upper(), "warning")
 
 
+def _normalize_artifact_uri(file_path: str) -> str:
+    normalized = file_path.replace("\\", "/")
+    # SARIF validators expect relative URI references here by default.
+    return normalized.lstrip("/")
+
+
 def generate_sarif_report(scan: ScanSession, findings: list[Finding], output_path: Path) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -48,7 +54,7 @@ def generate_sarif_report(scan: ScanSession, findings: list[Finding], output_pat
             if finding.line_number is not None:
                 region["startLine"] = finding.line_number
             physical_location = {
-                "artifactLocation": {"uri": finding.file_path},
+                "artifactLocation": {"uri": _normalize_artifact_uri(finding.file_path)},
                 "region": region,
             }
             result["locations"] = [{"physicalLocation": physical_location}]

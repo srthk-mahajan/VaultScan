@@ -36,5 +36,5 @@ async def health() -> dict[str, str]:
 async def ready() -> dict[str, list[str] | str]:
     return {
         "status": "ready",
-        "modules": ["SAST", "SECRETS", "SCA", "MISCONFIG", "REPORTING", "WEBSOCKET"],
+        "modules": ["sast", "secrets", "sca", "misconfig"],
     }
